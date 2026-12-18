@@ -1,0 +1,40 @@
+{
+    // ============================================================
+    //  launch.json  ——  按 F5 启动调试
+    //
+    //  program       指向 tasks.json 默认构建出来的 main.exe
+    //  preLaunchTask 按 F5 会自动先编译（多文件一起编）
+    //  externalConsole = true  打开独立控制台窗口，
+    //                          这样程序里的 cin 才能正常输入
+    // ============================================================
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            "name": "调试 main 工程 (gdb)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}\\main.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": true,
+            "MIMode": "gdb",
+            "miDebuggerPath": "D:\\x86_64-8.1.0-release-posix-seh-rt_v6-rev0\\mingw64\\bin\\gdb.exe",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "★ 编译 main 工程（main.cpp + 所有新函数）"
+        }
+    ]
+}

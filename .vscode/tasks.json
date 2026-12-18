@@ -1,0 +1,105 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			// 编译多文件工程前，先结束上次残留的 main.exe，
+			// 否则 exe 被占用会报 "cannot open output file main.exe: Permission denied"
+			// 末尾的 "& exit /b 0" 保证没有进程时也返回成功，不中断构建
+			"type": "shell",
+			"label": "kill-main-exe",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"taskkill /F /IM main.exe /T 2>nul & exit /b 0"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "silent",
+				"close": true,
+				"revealProblems": "onProblem"
+			}
+		},
+		{
+			// 编译单个练习前，结束同名的 exe
+			"type": "shell",
+			"label": "kill-current-exe",
+			"command": "cmd",
+			"args": [
+				"/c",
+				"taskkill /F /IM ${fileBasenameNoExtension}.exe /T 2>nul & exit /b 0"
+			],
+			"options": {
+				"cwd": "${fileDirname}"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "silent",
+				"close": true,
+				"revealProblems": "onProblem"
+			}
+		},
+		{
+			// ============================================================
+			//  ★ 默认构建任务（按 Ctrl+Shift+B 走的就是这条）★
+			//
+			//  编译 ${workspaceFolder}\*.cpp —— 也就是【根目录下所有 .cpp】
+			//  你在根目录新建的任何函数文件（xxx.h / xxx.cpp）都会被自动纳入，
+			//  不需要再改这个配置文件。
+			//
+			//  通配符 * 不跨目录，所以 exercises\ 子目录里的练习文件
+			//  不会被卷进来，不会发生 "multiple definition of main" 冲突。
+			// ============================================================
+			"type": "cppbuild",
+			"label": "★ 编译 main 工程（main.cpp + 所有新函数）",
+			"command": "D:\\x86_64-8.1.0-release-posix-seh-rt_v6-rev0\\mingw64\\bin\\g++.exe",
+			"args": [
+				"-fdiagnostics-color=always",
+				"-g",
+				"-std=c++17",
+				"${workspaceFolder}\\*.cpp",
+				"-o",
+				"${workspaceFolder}\\main.exe"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"dependsOn": "kill-main-exe",
+			"detail": "编译 ${workspaceFolder} 下所有 .cpp（不含 exercises 子目录），输出 main.exe"
+		},
+		{
+			// ============================================================
+			//  单独编译某一个练习文件（exercises\ 里的那些）
+			//  用法：打开练习文件 → 终端菜单 → 运行生成任务 → 选这一条
+			// ============================================================
+			"type": "cppbuild",
+			"label": "只编译当前文件（单个练习用）",
+			"command": "D:\\x86_64-8.1.0-release-posix-seh-rt_v6-rev0\\mingw64\\bin\\g++.exe",
+			"args": [
+				"-fdiagnostics-color=always",
+				"-g",
+				"-std=c++17",
+				"${file}",
+				"-o",
+				"${fileDirname}\\${fileBasenameNoExtension}.exe"
+			],
+			"options": {
+				"cwd": "${fileDirname}"
+			},
+			"problemMatcher": [
+				"$gcc"
+			],
+			"dependsOn": "kill-current-exe",
+			"detail": "只编译当前打开的文件，输出同名 exe"
+		}
+	]
+}
